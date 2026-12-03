@@ -166,16 +166,34 @@ describe('Langues', () => {
       for (const langue of CODES) expect(same(file)[langue], `${file} n’existe pas en « ${langue} » (même clé : ${key(file)})`).toBeDefined()
   })
 
-  it('montrent un lien de langue dans l’en-tête et le pied de page, vers la même page ; à défaut, vers l’accueil', () => {
+  it('montrent les langues dans un menu de l’en-tête et dans le pied de page, vers la même page ; à défaut, vers l’accueil', () => {
     for (const file of files.filter((name) => chemin(name) !== 'demo')) {
       const langue = langueDe(file)
+      const menus = [...html(file).matchAll(/<details class="langues">([\s\S]*?)<\/details>/g)].map(([, menu]) => menu)
+      expect(menus, `${file} : un menu des langues, dans l’en-tête`).toHaveLength(1)
+      const [menu] = menus
+      const ailleurs = html(file).replace(menu, '')
+      // Fermé, il montre la langue de la page ; ouvert, toutes les langues, celle de la page marquée
+      expect(menu, file).toContain(`<summary aria-label="${LANGUES[langue].langue(LANGUES[langue].nom)}">${LANGUES[langue].court}</summary>`)
+      expect(menu, file).toContain(`<a href="${pagePath(file)}" hreflang="${langue}" lang="${langue}" aria-current="true"><span class="mono">${LANGUES[langue].court}</span>${LANGUES[langue].nom}</a>`)
       for (const other of autres(langue)) {
-        const target = pagePath(same(file)[other] ?? `${other}.html`)
-        const links = [...html(file).matchAll(new RegExp(`<a href="([^"]+)" hreflang="${other}" lang="${other}" title="[^"]+">([^<]+)</a>`, 'g'))]
-        expect(links.map(([, href]) => href), `${file} : ses liens vers « ${other} »`).toEqual([target, target])
-        // Par son code dans l'en-tête, par son nom dans le pied de page
-        expect(links.map(([, , label]) => label), file).toEqual([LANGUES[other].court, LANGUES[other].nom])
+        const lien = `href="${pagePath(same(file)[other] ?? `${other}.html`)}" hreflang="${other}" lang="${other}" title="${LANGUES[other].version}"`
+        expect(menu, `${file} : le menu, vers « ${other} »`).toContain(`<a ${lien}><span class="mono">${LANGUES[other].court}</span>${LANGUES[other].nom}</a>`)
+        // Par son nom dans le pied de page
+        expect(ailleurs, `${file} : le pied de page, vers « ${other} »`).toContain(`<a ${lien}>${LANGUES[other].nom}</a>`)
       }
+    }
+  })
+
+  it('ont le même en-tête partout : présentation, guide et blog au menu ; à droite, la démo puis les langues', () => {
+    for (const file of files.filter((name) => chemin(name) !== 'demo')) {
+      const langue = langueDe(file)
+      const entete = tag(html(file), /<header class="(?:top|bar)">([\s\S]*?)<\/header>/)
+      const menu = tag(entete, /<nav [^>]*>([\s\S]*?)<\/nav>/)
+      expect([...menu.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href), file).toEqual([`/${langue}`, 'https://docs.visionviewer.net', `/${langue}/blog`])
+      expect(tag(entete, /<div class="actions">([\s\S]*?)<\/div>\s*$/), `${file} : le bouton de la démo, puis les langues`).toMatch(
+        new RegExp(`^\\s*<a class="btn[^"]*" href="/${langue}/demo">[\\s\\S]*?</a>\\s*<details class="langues">[\\s\\S]*</details>\\s*$`),
+      )
     }
   })
 

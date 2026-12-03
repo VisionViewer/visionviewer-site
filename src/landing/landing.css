@@ -20,7 +20,7 @@
   padding:calc(22px + env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) 0 max(28px,env(safe-area-inset-left,0px))}
 .bar nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:30px;white-space:nowrap}
 .bar nav a{color:var(--ink);transition:color .2s}
-.bar nav a:hover,.bar nav a:focus-visible{color:var(--green);outline:none}
+.bar nav a:hover,.bar nav a:focus-visible,.bar nav a[aria-current]{color:var(--green);outline:none}
 
 /* ouverture */
 #hero{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:3;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
@@ -153,7 +153,8 @@
 /* Relevé du siège : il reste lisible quand l'écran blanc passe derrière lui (premier rang) */
 #hud{mix-blend-mode:difference}
 
-/* Barre haute : quatre liens au menu, resserrés sur un écran étroit pour ne pas toucher le bouton */
+/* Barre haute : trois liens au menu (présentation, guide, blog), resserrés sur un écran étroit
+   pour ne pas toucher le menu des langues et le bouton */
 @media (max-width:960px){.bar nav{gap:18px}}
 /* Barre haute sur téléphone : le bouton perd sa flèche pour tenir à côté du logo */
 @media (max-width:820px){.bar .btn{--pad:13px;height:38px;font-size:13.5px}.bar .btn .arr{display:none}}

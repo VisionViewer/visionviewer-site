@@ -13,7 +13,8 @@
  *   <!--@include nom-->      le morceau `src/pages/partials/nom.<langue>.html` (en-tête, pied de
  *                            page…) ; à défaut `nom.html`, commun à toutes les langues
  *   <!--@langues-->          les liens vers la même page dans les autres langues (à défaut, vers
- *                            leur accueil) ; `<!--@langues court-->` les écrit par leur code
+ *                            leur accueil) ; `<!--@langues menu-->` en fait le menu déroulant
+ *                            de l'en-tête, qui montre la langue de la page et les autres
  *   <!--@sommaire-->         le sommaire de la page : un lien par section (<h2 id="…">)
  *   {{contact}}, {{societe.siege}}…   les valeurs de `src/pages/societe.json`
  *   <!--@articles rubrique | texte si vide-->   la liste des articles d'une rubrique du blog
@@ -75,8 +76,10 @@ type Rubrique = 'enquete' | 'guide' | 'article' | 'etude-de-cas'
 interface Textes {
   /** Son nom, dans cette langue : le lien de langue du pied de page */
   nom: string
-  /** Son code, tel qu'il s'affiche : le lien de langue de l'en-tête */
+  /** Son code, tel qu'il s'affiche : le menu de langue de l'en-tête */
   court: string
+  /** Le nom du menu de langue de l'en-tête, pour un lecteur d'écran : « Langue : Français » */
+  langue: (nom: string) => string
   /** L'infobulle du lien qui mène à cette langue */
   version: string
   /** Pour les dates : « 19 novembre 2026 », « November 19, 2026 » */
@@ -112,6 +115,7 @@ export const LANGUES = {
   en: {
     nom: 'English',
     court: 'EN',
+    langue: (nom) => `Language: ${nom}`,
     version: 'English version',
     locale: 'en-US',
     og: 'en_US',
@@ -139,6 +143,7 @@ export const LANGUES = {
   fr: {
     nom: 'Français',
     court: 'FR',
+    langue: (nom) => `Langue : ${nom}`,
     version: 'Version française',
     locale: 'fr-FR',
     og: 'fr_FR',
@@ -328,16 +333,29 @@ const card = (article: Article, langue: Langue) => `<a class="card" href="${arti
 
 /**
  * Les liens de langue d'une page : un par autre langue, vers la même page dans cette langue ; à
- * défaut, vers la présentation de cette langue. `court` : par leur code (« EN »), pour l'en-tête.
+ * défaut, vers la présentation de cette langue. Dans le pied de page, par leur nom.
+ *
+ * `menu` : le menu déroulant de l'en-tête. Fermé, il montre le code de la langue de la page
+ * (« FR ») ; ouvert, toutes les langues, celle de la page marquée. Sans script : un <details>, que
+ * la feuille de style referme d'un clic à côté (styles/commun.css, « menu des langues »).
  */
-function liensDeLangue(root: string, file: string, same: Partial<Record<Langue, string>>, court: boolean): string {
-  return CODES.filter((langue) => langue !== langueDe(file))
-    .map((langue) => {
-      const target = same[langue] ?? accueil(langue)
-      if (!existsSync(join(root, target))) throw new Error(`${file} : la langue « ${langue} » est déclarée, mais sa présentation (${accueil(langue)}) n'existe pas.`)
-      return `<a href="${pagePath(target)}" hreflang="${langue}" lang="${langue}" title="${textes(langue).version}">${court ? textes(langue).court : textes(langue).nom}</a>`
-    })
-    .join('\n')
+function liensDeLangue(root: string, file: string, same: Partial<Record<Langue, string>>, menu: boolean): string {
+  const ici = langueDe(file)
+  const lien = (langue: Langue) => {
+    const target = same[langue] ?? accueil(langue)
+    if (!existsSync(join(root, target))) throw new Error(`${file} : la langue « ${langue} » est déclarée, mais sa présentation (${accueil(langue)}) n'existe pas.`)
+    const attributs = `href="${pagePath(target)}" hreflang="${langue}" lang="${langue}" ${langue === ici ? 'aria-current="true"' : `title="${textes(langue).version}"`}`
+    return menu ? `<a ${attributs}><span class="mono">${textes(langue).court}</span>${textes(langue).nom}</a>` : `<a ${attributs}>${textes(langue).nom}</a>`
+  }
+  if (!menu) return CODES.filter((langue) => langue !== ici).map(lien).join('\n')
+  return [
+    `<details class="langues">`,
+    `<summary aria-label="${textes(ici).langue(textes(ici).nom)}">${textes(ici).court}</summary>`,
+    `<div class="langues__menu">`,
+    ...CODES.map(lien),
+    `</div>`,
+    `</details>`,
+  ].join('\n')
 }
 
 /** Les questions d'une page et leurs réponses, entre <!--@faq--> et <!--@/faq-->. */
@@ -480,7 +498,7 @@ export function renderPage(root: string, file: string, source: string): string {
   })
 
   // Les liens de langue, dans l'en-tête (par code) et le pied de page (par nom)
-  html = html.replace(/<!--@langues( court)?-->/g, (_, court?: string) => liensDeLangue(root, file, same, Boolean(court)))
+  html = html.replace(/<!--@langues( menu)?-->/g, (_, menu?: string) => liensDeLangue(root, file, same, Boolean(menu)))
 
   // Le sommaire d'une page : un lien par titre de section (<h2 id="…">)
   html = html.replace('<!--@sommaire-->', () => {

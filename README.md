@@ -118,7 +118,7 @@ Ce sont des fichiers HTML sans script, dans le dossier de leur langue : les page
 | `<!--@articles enquete \| texte si vide-->` | les articles de cette rubrique, les plus récents d'abord (dans `blog.html`) : le premier, le début du suivant grisé, et un bouton qui déplie le reste (une case à cocher, sans script) |
 | `<!--@voir-aussi-->` | au bas d'un article : les trois autres articles les plus récents de sa langue |
 | `<!--@faq-->` … `<!--@/faq-->` | rien dans la page ; les questions (`data-q`) et les réponses (`data-a`) qu'ils encadrent passent dans les données structurées |
-| `<!--@langues-->`, `<!--@langues court-->` | les liens de langue : un par autre langue, vers la même page dans cette langue ; à défaut, vers sa présentation. Par son nom (« English ») dans le pied de page, par son code (« EN ») dans l'en-tête |
+| `<!--@langues-->`, `<!--@langues menu-->` | les liens de langue : un par autre langue, vers la même page dans cette langue ; à défaut, vers sa présentation. Par son nom (« English ») dans le pied de page. Dans l'en-tête, `menu` en fait un menu déroulant : fermé, le code de la langue de la page (« FR ») ; ouvert, toutes les langues, la sienne marquée. Sans script (un `<details>`), refermé d'un clic à côté par la feuille de style |
 
 Un morceau commun existe par langue (`header.fr.html`, `header.en.html`, `footer.…`, `avis.…`) ; `head.html` vaut pour toutes. Les dates, les rubriques, le sommaire et « À compléter » s'écrivent dans la langue de la page. Une mention de `societe.json` qui se traduit (la forme de la société) s'y écrit par langue : `{ "fr": "…", "en": "…" }`.
 
@@ -145,7 +145,7 @@ Le site est en anglais et en français. **Chaque langue vit sous son préfixe, e
 | `/` | une redirection permanente (308) vers `/en`, la langue par défaut |
 
 - **Une adresse par langue et par page.** Chaque page est sa propre adresse canonique. Deux pages sont la même, dans deux langues, quand elles ont la même **clé** : leur chemin dans leur langue (`blog`, `demo`, `sla`), ou `<meta name="vv:page" content="…">` quand le nom du fichier change avec la langue (un article ; `mentions-legales` et `legal-notice`).
-- **Tous les liens d'une page restent dans sa langue**, et mènent droit à la page : aucun ne passe par une redirection. Seul le lien de langue (dans l'en-tête et le pied de page) en sort. `npm test` le vérifie.
+- **Tous les liens d'une page restent dans sa langue**, et mènent droit à la page : aucun ne passe par une redirection. Seuls les liens de langue (le menu de l'en-tête et le pied de page) en sortent, et ceux qui mènent au guide, qui n'existe qu'en français. `npm test` le vérifie.
 - **`/` redirige vers `/en` pour tout le monde.** Rien ne dépend de l'adresse IP, de la langue du navigateur ou d'un cookie : un robot, qui explore surtout depuis les États-Unis, ne verrait qu'une langue.
 - **Les anciennes adresses**, du temps où le français était à la racine (`/blog`, `/blog/<article>`, `/demo`, les six pages légales, et `/?demo`, la toute première adresse de la démo), redirigent en 308 vers la même page sous `/fr`. Elles sont dans `vercel.json`, avec les trois règles de réécriture qui servent chaque adresse sans « .html » (`/:langue`, `/:langue/:page`, `/:langue/blog/:article`).
 - **Une adresse terminée par « / »** (`/fr/`) mène, en 308, à la même sans barre (`trailingSlash` dans `vercel.json`).
