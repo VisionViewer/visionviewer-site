@@ -153,7 +153,7 @@
 /* Relevé du siège : il reste lisible quand l'écran blanc passe derrière lui (premier rang) */
 #hud{mix-blend-mode:difference}
 
-/* Barre haute : trois liens au menu (présentation, guide, blog), resserrés sur un écran étroit
+/* Barre haute : trois liens au menu (présentation, blog, guide), resserrés sur un écran étroit
    pour ne pas toucher le menu des langues et le bouton */
 @media (max-width:960px){.bar nav{gap:18px}}
 /* Barre haute sur téléphone : le bouton perd sa flèche pour tenir à côté du logo */

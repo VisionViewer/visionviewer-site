@@ -185,14 +185,14 @@ describe('Langues', () => {
     }
   })
 
-  it('ont le même en-tête partout : présentation, guide et blog au menu ; à droite, la démo puis les langues', () => {
+  it('ont le même en-tête partout : présentation, blog et guide au menu ; à droite, les langues puis la démo', () => {
     for (const file of files.filter((name) => chemin(name) !== 'demo')) {
       const langue = langueDe(file)
       const entete = tag(html(file), /<header class="(?:top|bar)">([\s\S]*?)<\/header>/)
       const menu = tag(entete, /<nav [^>]*>([\s\S]*?)<\/nav>/)
-      expect([...menu.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href), file).toEqual([`/${langue}`, 'https://docs.visionviewer.net', `/${langue}/blog`])
-      expect(tag(entete, /<div class="actions">([\s\S]*?)<\/div>\s*$/), `${file} : le bouton de la démo, puis les langues`).toMatch(
-        new RegExp(`^\\s*<a class="btn[^"]*" href="/${langue}/demo">[\\s\\S]*?</a>\\s*<details class="langues">[\\s\\S]*</details>\\s*$`),
+      expect([...menu.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href), file).toEqual([`/${langue}`, `/${langue}/blog`, 'https://docs.visionviewer.net'])
+      expect(tag(entete, /<div class="actions">([\s\S]*?)<\/div>\s*$/), `${file} : les langues, puis le bouton de la démo`).toMatch(
+        new RegExp(`^\\s*<details class="langues">[\\s\\S]*</details>\\s*<a class="btn[^"]*" href="/${langue}/demo">[\\s\\S]*?</a>\\s*$`),
       )
     }
   })

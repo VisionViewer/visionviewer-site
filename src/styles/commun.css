@@ -46,7 +46,7 @@ h1,h2,h3{font-weight:300;letter-spacing:-.035em;text-wrap:balance;margin:0}
 .btn.big .arr{padding:0 22px}
 .btn.big:hover .arr,.btn.big:focus-visible .arr{padding:0 16px 0 28px}
 
-/* En-tête : à droite, le bouton « Essayez maintenant » puis le menu des langues */
+/* En-tête : à droite, le menu des langues puis le bouton « Essayez maintenant » */
 .actions{display:flex;align-items:center;gap:12px}
 
 /* Menu des langues (tools/pages.ts, <!--@langues menu-->). Fermé : le code de la langue de la page,
